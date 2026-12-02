@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 02 — Teste de Software: teste unitário</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<style>
+  :root { --acento:#D7141D; --acento2:#0A8A94; }
+  .slide > p, .slide > h1, .slide > figure { margin:0; }
+  .img-fallback { background: linear-gradient(135deg, #f7f7f3, #e4e4dc); }
+  @keyframes treme { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  @keyframes pulsa { 50%{ transform:scale(1.03) } }
+  .confete { position:fixed; width:12px; height:18px; top:-20px; z-index:9999; pointer-events:none; animation:cai 1.6s linear forwards; }
+  @keyframes cai { to { transform:translateY(110vh) rotate(720deg); } }
+  .badge-quiz { position:absolute; right:96px; top:120px; font:400 34px/1 var(--tit); color:var(--branco); background:var(--acento); padding:12px 22px; border-radius:12px; transform:rotate(3deg); }
+  .fonte { font:500 18px/1.3 var(--mono); color:var(--cinza); }
+
+  /* capa */
+  #capa .bg { left:0; top:0; width:1600px; height:900px; object-fit:cover; }
+  #capa .veu { left:0; top:0; width:1600px; height:900px; background:linear-gradient(90deg, rgba(240,240,236,.97) 0%, rgba(240,240,236,.9) 42%, rgba(240,240,236,0) 75%); }
+  #capa .olho { left:96px; top:228px; font:700 22px/1 var(--mono); letter-spacing:.3em; color:var(--acento); }
+  #capa h1 { left:88px; top:290px; }
+  #capa h1 span { display:block; }
+  #capa .sub { left:96px; top:600px; width:640px; font:500 28px/1.35 var(--txt); color:var(--tinta2); }
+  #capa .term { left:96px; top:730px; font:500 22px/1 var(--mono); color:var(--tinta2); }
+
+  /* quiz genérico */
+  .quizbox { left:96px; top:255px; width:1408px; }
+  .quizbox .pergunta { font:700 38px/1.2 var(--txt); margin-bottom:24px; }
+  .quizbox .ops { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .quizbox .ops button { text-align:left; font:600 25px/1.25 var(--txt); padding:18px 24px; min-height:88px; border-radius:16px; border:2px solid var(--linha); background:var(--branco); cursor:pointer; display:flex; gap:18px; align-items:center; transition:.25s var(--ease); }
+  .quizbox .ops button b { flex:none; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:var(--tinta); color:var(--branco); font:400 28px/1 var(--tit); }
+  .quizbox .ops button:hover:not(:disabled) { border-color:var(--tinta); transform:translateY(-3px); }
+  .quizbox .ops button.certa { border-color:#1f9d55; background:#e6f6ec; animation:pulsa .5s; }
+  .quizbox .ops button.certa b { background:#1f9d55; }
+  .quizbox .ops button.errada { border-color:var(--acento); background:#fdeaea; animation:treme .35s; }
+  .quizbox .ops button.errada b { background:var(--acento); }
+  .quizbox .ops button:disabled { cursor:default; }
+  .quizbox .explica { margin-top:18px; font:500 24px/1.35 var(--txt); color:var(--tinta2); opacity:0; transform:translateY(10px); transition:.4s var(--ease); min-height:66px; }
+  .quizbox .explica.on { opacity:1; transform:none; }
+  .quizbox .nav { margin-top:10px; display:flex; justify-content:space-between; align-items:center; font:600 22px/1 var(--mono); color:var(--cinza); }
+  .quizbox .nav button { font:700 22px/1 var(--txt); padding:14px 24px; border-radius:12px; border:2px solid var(--tinta); background:var(--tinta); color:var(--branco); cursor:pointer; visibility:hidden; }
+  .quizbox .nav button.on { visibility:visible; }
+
+  /* carro */
+  #carro .mega { left:96px; top:230px; width:1400px; font-size:116px; line-height:1.02; }
+  #carro .pecas { left:96px; top:600px; width:1408px; display:flex; gap:18px; }
+  #carro .pecas .chip { font:700 26px/1 var(--txt); padding:18px 26px; border-radius:40px; background:var(--branco); border:2px solid var(--linha); }
+  #carro .pecas .chip.sus { border-color:var(--acento); color:var(--acento); }
+  #carro .moral { left:96px; top:700px; width:1380px; font:500 30px/1.35 var(--txt); }
+
+  /* niveis */
+  #niveis .grade4 { left:96px; top:270px; width:1408px; gap:20px; }
+  #niveis .card { padding:26px; }
+  #niveis .card > b { font:400 64px/1 var(--tit); color:var(--cinza); }
+  #niveis .card h3 { font-size:34px; }
+  #niveis .card.hoje { outline:4px solid var(--acento); }
+  #niveis .card.hoje > b { color:var(--acento); }
+  #niveis .card .tag { font:700 16px/1 var(--mono); letter-spacing:.15em; color:var(--acento2); }
+  #niveis .seta { left:96px; top:690px; width:1380px; font:600 26px/1.35 var(--txt); color:var(--tinta2); }
+
+  /* piramide */
+  #piramide .foto { left:96px; top:260px; width:640px; height:530px; }
+  #piramide .camadas { left:800px; top:270px; width:704px; display:flex; flex-direction:column; gap:16px; }
+  #piramide .camada { padding:20px 26px; border-radius:14px; background:var(--branco); border-left:10px solid var(--acento2); }
+  #piramide .camada h3 { margin:0 0 6px; font:400 34px/1 var(--tit); text-transform:uppercase; }
+  #piramide .camada p { margin:0; font:500 22px/1.35 var(--txt); color:var(--tinta2); }
+  #piramide .camada.meio { border-color:var(--acento); }
+  #piramide .camada.topo { border-color:var(--tinta); }
+
+  /* unidade */
+  #unidade .def { left:96px; top:270px; width:1380px; font:600 46px/1.25 var(--txt); }
+  #unidade .def em { font-style:normal; color:var(--acento); }
+  #unidade .fonte { left:96px; top:420px; }
+  #unidade .grade3 { left:96px; top:480px; width:1408px; }
+  #unidade .card { padding:26px 30px; }
+  #unidade .card h3 { font-size:36px; }
+
+  /* porque */
+  #porque .grade4 { left:96px; top:280px; width:1408px; gap:20px; }
+  #porque .card { padding:28px; }
+  #porque .card h3 { font-size:34px; }
+  #porque .rodape { left:96px; top:700px; width:1380px; font:500 26px/1.4 var(--txt); }
+
+  /* aaa */
+  #aaa .code { left:96px; top:270px; width:820px; font-size:25px; line-height:1.6; }
+  #aaa .code .bl { display:block; border-radius:8px; padding:0 10px; transition:.4s var(--ease); }
+  #aaa .code .bl.luz { background:rgba(10,138,148,.28); }
+  #aaa .passos { left:990px; top:270px; width:514px; display:flex; flex-direction:column; gap:16px; }
+  #aaa .passo { padding:22px 26px; border-radius:14px; background:var(--branco); border:2px solid var(--linha); }
+  #aaa .passo h3 { margin:0 0 6px; font:400 36px/1 var(--tit); text-transform:uppercase; color:var(--acento2); }
+  #aaa .passo p { margin:0; font:500 22px/1.35 var(--txt); color:var(--tinta2); }
+
+  /* terminal ao vivo */
+  #aovivo .code { left:96px; top:260px; width:760px; font-size:23px; line-height:1.55; }
+  #aovivo .code .alt { cursor:pointer; border-bottom:3px dashed var(--acento); }
+  #aovivo .term { left:900px; top:260px; width:604px; height:420px; background:#0E1113; color:#E8EAE3; font:500 21px/1.5 var(--mono); padding:24px 26px; white-space:pre-wrap; overflow:hidden; box-shadow:var(--sombra); }
+  #aovivo .term .ok { color:#7CE38B; } #aovivo .term .x { color:#FF6B6B; }
+  #aovivo .ctrls { left:900px; top:720px; display:flex; gap:16px; }
+  #aovivo .ctrls button { font:700 24px/1 var(--txt); padding:18px 28px; border-radius:14px; border:3px solid var(--tinta); background:var(--branco); cursor:pointer; transition:.2s var(--ease); }
+  #aovivo .ctrls button.run { background:var(--acento2); border-color:var(--acento2); color:#fff; }
+  #aovivo .ctrls button:hover { transform:translateY(-3px); }
+  #aovivo .dica { left:96px; top:720px; width:760px; font:500 22px/1.35 var(--txt); color:var(--tinta2); }
+
+  /* recursos pytest */
+  #recursos .grade3 { left:96px; top:265px; width:1408px; gap:22px; }
+  #recursos .card { padding:24px; gap:12px; }
+  #recursos .card h3 { font-size:30px; }
+  #recursos .card .code { position:static; font-size:17px; line-height:1.5; padding:16px 18px; border-left-width:4px; box-shadow:none; }
+
+  /* bordas */
+  #bordas .regra { left:96px; top:262px; width:1408px; }
+  #bordas .regra .code { position:static; font-size:24px; padding:18px 26px; }
+  #bordas .chips { left:96px; top:440px; width:1408px; display:flex; flex-wrap:wrap; gap:16px; }
+  #bordas .chips button { font:400 40px/1 var(--tit); min-width:120px; padding:20px 26px; border-radius:16px; border:3px solid var(--tinta); background:var(--branco); cursor:pointer; transition:.2s var(--ease); }
+  #bordas .chips button:hover { transform:translateY(-3px); }
+  #bordas .chips button.bom { background:#1f9d55; border-color:#1f9d55; color:#fff; }
+  #bordas .chips button.meh { background:#e4e4dc; border-color:#c9c9c0; color:var(--cinza); }
+  #bordas .info { left:96px; top:570px; width:1408px; font:500 26px/1.4 var(--txt); color:var(--tinta2); min-height:80px; }
+  #bordas .placar { left:96px; top:700px; font:400 40px/1 var(--tit); color:var(--acento); }
+
+  /* first */
+  #first .letras { left:96px; top:270px; width:1408px; display:grid; grid-template-columns:repeat(5,1fr); gap:18px; }
+  #first .card { padding:24px; gap:10px; }
+  #first .card > b { font:400 110px/1 var(--tit); color:var(--acento); }
+  #first .card h3 { font-size:30px; }
+  #first .card p { font-size:20px; }
+
+  /* impacto */
+  #impacto .mega { left:96px; top:250px; font-size:132px; line-height:1; width:1400px; }
+  #impacto .sub { left:100px; top:640px; width:1200px; font:500 32px/1.35 var(--txt); color:var(--tinta2); }
+
+  /* dubles */
+  #dubles .foto { left:96px; top:260px; width:520px; height:530px; }
+  #dubles .tipos { left:670px; top:260px; width:834px; display:flex; flex-direction:column; gap:12px; }
+  #dubles .tipo { display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; padding:14px 22px; border-radius:14px; background:var(--branco); border:2px solid var(--linha); }
+  #dubles .tipo h3 { margin:0; font:400 34px/1 var(--tit); text-transform:uppercase; color:var(--acento2); }
+  #dubles .tipo p { margin:0; font:500 21px/1.35 var(--txt); color:var(--tinta2); }
+
+  /* mock */
+  #mock .code { left:96px; top:265px; width:900px; font-size:22px; line-height:1.55; }
+  #mock .lado { left:1050px; top:265px; width:386px; }
+
+  /* tdd */
+  #tdd .foto { left:900px; top:260px; width:604px; height:530px; }
+  #tdd .ciclo { left:96px; top:270px; width:760px; display:flex; flex-direction:column; gap:18px; }
+  #tdd .fase { padding:24px 28px; border-radius:16px; color:#fff; }
+  #tdd .fase h3 { margin:0 0 6px; font:400 44px/1 var(--tit); text-transform:uppercase; }
+  #tdd .fase p { margin:0; font:500 23px/1.35 var(--txt); }
+  #tdd .vermelho { background:var(--acento); } #tdd .verde { background:#1f9d55; } #tdd .refat { background:var(--tinta); }
+  #tdd .fonte { left:96px; top:770px; }
+
+  /* cobertura */
+  #cobertura .medidor { left:96px; top:280px; width:560px; }
+  #cobertura .medidor .valor { font:400 200px/1 var(--tit); color:#1f9d55; }
+  #cobertura .medidor .valor small { font-size:80px; }
+  #cobertura .medidor .barra { height:26px; border-radius:13px; background:var(--linha); overflow:hidden; margin:18px 0 14px; }
+  #cobertura .medidor .barra i { display:block; height:100%; width:0; background:#1f9d55; transition:width 1.6s var(--ease); }
+  #cobertura .medidor p { font:500 24px/1.35 var(--txt); color:var(--tinta2); margin:0; }
+  #cobertura .code { left:720px; top:270px; width:700px; font-size:22px; line-height:1.55; }
+  #cobertura .alerta { left:720px; top:570px; width:716px; padding:24px 30px; }
+
+  /* jest */
+  #jest .code { top:300px; width:660px; font-size:21px; line-height:1.55; }
+  #jest .py { left:96px; } #jest .js { left:844px; }
+  #jest .rot { top:255px; font:700 20px/1 var(--mono); letter-spacing:.2em; color:var(--acento2); }
+  #jest .rot.a { left:96px; } #jest .rot.b { left:844px; }
+  #jest .rodape { left:96px; top:700px; width:1380px; font:500 26px/1.4 var(--txt); }
+
+  /* pratica */
+  #pratica .code { left:96px; top:265px; width:700px; font-size:21px; line-height:1.5; }
+  #pratica .lista { left:860px; top:270px; width:644px; }
+  #pratica .lista li { font-size:25px; padding:13px 0 13px 34px; }
+
+  #fim h1 { left:96px; top:240px; width:1300px; font-size:130px; }
+  #fim .prox { left:100px; top:730px; font:600 30px/1.3 var(--txt); color:var(--tinta2); }
+</style>
+</head>
+<body data-titulo="Teste de Software · Aula 02" data-tema="papel">
+<div id="stage">
+
+  <!-- 1 CAPA -->
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <img class="bg zoom img-fallback" src="img/capa.png" alt="">
+    <div class="veu"></div>
+    <div class="olho en" style="--d:100">// TESTE DE SOFTWARE · AULA 02</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>TESTE</span><span class="en destaque" style="--d:380">UNITÁRIO</span></h1>
+    <p class="sub en" style="--d:600">Níveis de teste e como testar a menor peça do sistema — com pytest e Jest.</p>
+    <div class="term en term-cursor" style="--d:800">&gt; pytest -v test_media.py</div>
+  </section>
+
+  <!-- 2 REVISAO -->
+  <section class="slide" id="revisao" data-nome="Revisão relâmpago">
+    <header class="cab"><span class="cod">// aula 01 em 60 segundos</span><h2 class="tit enx">Revisão relâmpago</h2></header>
+    <span class="badge-quiz pop">QUIZ</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"O app trava ao clicar em “Salvar”. Isso é…","o":["Um erro","Um defeito","Uma falha","Uma validação"],"c":2,"e":"Falha é o comportamento errado observado ao executar."},
+      {"p":"“A busca deve responder em menos de 1 s” é um requisito…","o":["Funcional","Não funcional","De aceitação","Unitário"],"c":1,"e":"Fala de COMO o sistema se comporta: desempenho."},
+      {"p":"Qual princípio diz que corrigir cedo é mais barato?","o":["Defeitos se agrupam","Teste cedo","Paradoxo do pesticida","Depende do contexto"],"c":1,"e":"Quanto mais tarde o bug é encontrado, mais caro fica."}
+    ]'></div>
+  </section>
+
+  <!-- 3 CARRO -->
+  <section class="slide" id="carro" data-nome="O carro não liga">
+    <h1 class="mega"><span class="en">O carro não liga.</span><br><span class="en destaque" style="--d:200">Onde está</span> <span class="en" style="--d:300">o defeito?</span></h1>
+    <div class="pecas en" style="--d:600">
+      <span class="chip">🔋 bateria</span><span class="chip">⚙️ motor de arranque</span><span class="chip">⛽ combustível</span><span class="chip">🔌 fiação</span><span class="chip">🔑 chave</span>
+    </div>
+    <p class="moral" data-s="1">Testar o carro inteiro diz <b>que</b> algo quebrou. Testar <b>cada peça isolada</b> diz <b>onde</b>. Isso é teste unitário.</p>
+  </section>
+
+  <!-- 4 NIVEIS -->
+  <section class="slide" id="niveis" data-nome="Níveis de teste">
+    <header class="cab"><span class="cod">// 1.3 · níveis</span><h2 class="tit enx">Os 4 níveis de teste</h2></header>
+    <div class="grade4">
+      <div class="card canto hoje" data-s="1"><b>01</b><span class="tag">HOJE</span><h3>Unitário</h3><p>Uma função, método ou classe isolada.</p></div>
+      <div class="card canto" data-s="2"><b>02</b><span class="tag">AULA 03</span><h3>Integração</h3><p>Peças conversando: módulo + banco, API + front.</p></div>
+      <div class="card canto" data-s="3"><b>03</b><span class="tag">AULA 03</span><h3>Sistema</h3><p>O sistema completo contra os requisitos.</p></div>
+      <div class="card canto" data-s="4"><b>04</b><span class="tag">AULA 03</span><h3>Aceitação</h3><p>O cliente/usuário confirma: resolve meu problema?</p></div>
+    </div>
+    <p class="seta" data-s="5">⬆️ Quanto mais alto o nível, mais realista — e mais lento, caro e difícil de achar a causa.</p>
+  </section>
+
+  <!-- 5 PIRAMIDE -->
+  <section class="slide" id="piramide" data-nome="Pirâmide de testes">
+    <header class="cab"><span class="cod">// Mike Cohn · Martin Fowler</span><h2 class="tit enx">A pirâmide de testes</h2></header>
+    <figure class="foto zoom" style="--d:200"><img src="img/piramide.png" alt="" class="img-fallback"><span class="tag">base larga = muitos testes</span></figure>
+    <div class="camadas">
+      <div class="camada topo" data-s="3"><h3>Topo · Ponta a ponta</h3><p>Poucos. Simulam o usuário real. Lentos e frágeis.</p></div>
+      <div class="camada meio" data-s="2"><h3>Meio · Integração</h3><p>Alguns. Verificam as conexões entre partes.</p></div>
+      <div class="camada" data-s="1"><h3>Base · Unitários</h3><p><b>Muitos.</b> Rodam em milissegundos e apontam o defeito exato.</p></div>
+    </div>
+  </section>
+
+  <!-- 6 UNIDADE -->
+  <section class="slide" id="unidade" data-nome="O que é unidade">
+    <header class="cab"><span class="cod">// 1.3.1 · definição</span><h2 class="tit enx">O que é uma “unidade”?</h2></header>
+    <p class="def en" style="--d:200">A <em>menor parte testável</em> do sistema, verificada <em>isoladamente</em> das outras.</p>
+    <div class="fonte en" style="--d:350">ISTQB CTFL 4.0 chama de “teste de componente” (component testing)</div>
+    <div class="grade3">
+      <div class="card canto" data-s="1"><div class="icw" data-ic="codigo"></div><h3>Função</h3><p><code>calcular_media(n1, n2, n3)</code></p></div>
+      <div class="card canto" data-s="2"><div class="icw" data-ic="pasta"></div><h3>Método / classe</h3><p><code>Carrinho.adicionar(item)</code></p></div>
+      <div class="card canto" data-s="3"><div class="icw" data-ic="pessoas"></div><h3>Quem escreve?</h3><p>Normalmente o <b>próprio dev</b>, junto com o código.</p></div>
+    </div>
+  </section>
+
+  <!-- 7 PORQUE -->
+  <section class="slide" id="porque" data-nome="Por que unitário">
+    <header class="cab"><span class="cod">// vantagens</span><h2 class="tit enx">Por que vale a pena?</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="raio"></div><h3>Rápido</h3><p>Centenas de testes em segundos. Roda a cada alteração.</p></div>
+      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="alvo"></div><h3>Preciso</h3><p>Falhou? Você sabe exatamente qual função quebrou.</p></div>
+      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="livro"></div><h3>Documenta</h3><p>O teste mostra como o código deve ser usado.</p></div>
+      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="repete"></div><h3>Dá coragem</h3><p>Refatore sem medo: os testes avisam se quebrou.</p></div>
+    </div>
+    <p class="rodape" data-s="1">💡 E ainda força um código melhor: função difícil de testar costuma ser função mal dividida.</p>
+  </section>
+
+  <!-- 8 AAA -->
+  <section class="slide" id="aaa" data-nome="Padrão AAA">
+    <header class="cab"><span class="cod">// anatomia de um teste</span><h2 class="tit enx">Padrão AAA</h2></header>
+<pre class="code en" style="--d:200"><span class="bl" data-bl="0"><span class="k">def</span> <span class="f">test_media_aprova_com_seis</span>():</span><span class="bl" data-bl="1">    <span class="c"># Arrange — prepara</span>
+    notas = (<span class="n">6</span>, <span class="n">6</span>, <span class="n">6</span>)</span><span class="bl" data-bl="2">    <span class="c"># Act — executa</span>
+    resultado = situacao(calcular_media(*notas))</span><span class="bl" data-bl="3">    <span class="c"># Assert — confere</span>
+    <span class="k">assert</span> resultado == <span class="s">"Aprovado"</span></span></pre>
+    <div class="passos">
+      <div class="passo" data-s="1"><h3>Arrange</h3><p>Monte o cenário: dados de entrada, objetos.</p></div>
+      <div class="passo" data-s="2"><h3>Act</h3><p>Chame a unidade testada. <b>Uma ação só.</b></p></div>
+      <div class="passo" data-s="3"><h3>Assert</h3><p>Compare o obtido com o esperado.</p></div>
+    </div>
+  </section>
+
+  <!-- 9 AO VIVO -->
+  <section class="slide" id="aovivo" data-nome="Rodando o teste">
+    <header class="cab"><span class="cod">// simulação</span><h2 class="tit enx">Rode o teste!</h2></header>
+<pre class="code en" style="--d:200"><span class="c"># media.py</span>
+<span class="k">def</span> <span class="f">calcular_media</span>(n1, n2, n3):
+    <span class="k">return</span> <span class="alt" id="linhaMedia" title="clique para alternar">n1 + n2 + n3 / 3</span>
+
+<span class="c"># test_media.py</span>
+<span class="k">def</span> <span class="f">test_media_simples</span>():
+    <span class="k">assert</span> calcular_media(<span class="n">6</span>, <span class="n">6</span>, <span class="n">6</span>) == <span class="n">6</span>
+
+<span class="k">def</span> <span class="f">test_media_diferente</span>():
+    <span class="k">assert</span> calcular_media(<span class="n">10</span>, <span class="n">5</span>, <span class="n">0</span>) == <span class="n">5</span></pre>
+    <div class="term en" style="--d:300" id="saidaTerm">$ _</div>
+    <div class="ctrls en" style="--d:400"><button class="run" id="btnRodar">▶ Rodar pytest</button><button id="btnCorrigir">🔧 Corrigir bug</button></div>
+    <p class="dica en" style="--d:500">Lembra do bug da Aula 01? Rode o teste, veja o vermelho, corrija e rode de novo.</p>
+  </section>
+
+  <!-- 10 QUIZ 1 -->
+  <section class="slide" id="quiz1" data-nome="Quiz 1">
+    <header class="cab"><span class="cod">// quiz 1</span><h2 class="tit enx">Valendo ponto!</h2></header>
+    <span class="badge-quiz pop">QUIZ</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"Qual nível de teste verifica uma função isoladamente?","o":["Aceitação","Sistema","Unitário","Integração"],"c":2,"e":"Unitário (ou de componente) testa a menor parte isolada."},
+      {"p":"Na pirâmide de testes, onde ficam os testes em MAIOR quantidade?","o":["No topo (ponta a ponta)","No meio (integração)","Na base (unitários)","Tanto faz"],"c":2,"e":"Base larga: muitos testes unitários, rápidos e baratos."},
+      {"p":"No padrão AAA, “resultado = soma(2, 3)” é a etapa…","o":["Arrange","Act","Assert","Refactor"],"c":1,"e":"Act é a execução da unidade testada."},
+      {"p":"Um teste unitário falhou. A grande vantagem é…","o":["Saber exatamente qual unidade quebrou","Ter certeza que o sistema inteiro funciona","Não precisar mais de outros testes","Testar a interface gráfica"],"c":0,"e":"O escopo pequeno aponta direto para a causa."}
+    ]'></div>
+  </section>
+
+  <!-- 11 RECURSOS -->
+  <section class="slide" id="recursos" data-nome="Recursos do pytest">
+    <header class="cab"><span class="cod">// caixa de ferramentas</span><h2 class="tit enx">3 truques do pytest</h2></header>
+    <div class="grade3">
+      <div class="card canto" data-s="1"><h3>assert simples</h3>
+<pre class="code"><span class="k">def</span> <span class="f">test_soma</span>():
+    <span class="k">assert</span> soma(<span class="n">2</span>, <span class="n">3</span>) == <span class="n">5</span></pre><p>Sem métodos especiais: o pytest mostra o valor obtido quando falha.</p></div>
+      <div class="card canto" data-s="2"><h3>Espera um erro</h3>
+<pre class="code"><span class="k">import</span> pytest
+
+<span class="k">def</span> <span class="f">test_nota_invalida</span>():
+    <span class="k">with</span> pytest.raises(ValueError):
+        calcular_media(<span class="n">11</span>, <span class="n">5</span>, <span class="n">5</span>)</pre><p>Passa só se a exceção acontecer.</p></div>
+      <div class="card canto" data-s="3"><h3>Vários casos</h3>
+<pre class="code">@pytest.mark.parametrize(
+  <span class="s">"media, esperado"</span>, [
+    (<span class="n">6</span>, <span class="s">"Aprovado"</span>),
+    (<span class="n">5.9</span>, <span class="s">"Reprovado"</span>),
+])
+<span class="k">def</span> <span class="f">test_sit</span>(media, esperado):
+    <span class="k">assert</span> situacao(media) == esperado</pre><p>Um teste, muitas entradas.</p></div>
+    </div>
+  </section>
+
+  <!-- 12 BORDAS -->
+  <section class="slide" id="bordas" data-nome="Valores-limite">
+    <header class="cab"><span class="cod">// jogo · casos de borda</span><h2 class="tit enx">Quais valores você testaria?</h2></header>
+    <span class="badge-quiz pop">JOGO</span>
+    <div class="regra en" style="--d:200"><pre class="code">situacao(media)  <span class="c"># média de 0 a 10 · aprovado se ≥ 6 · fora da faixa → erro</span></pre></div>
+    <div class="chips en" style="--d:350" id="chipsBorda"></div>
+    <p class="info" id="infoBorda">Clique nos valores que mais valem a pena testar. Bugs adoram morar nas <b>fronteiras</b>.</p>
+    <div class="placar" id="placarBorda">0/6 limites encontrados</div>
+  </section>
+
+  <!-- 13 FIRST -->
+  <section class="slide" id="first" data-nome="FIRST">
+    <header class="cab"><span class="cod">// bons testes são…</span><h2 class="tit enx">Princípios FIRST</h2></header>
+    <div class="letras">
+      <div class="card canto" data-s="1"><b>F</b><h3>Fast</h3><p>Rápidos: milissegundos, para rodar sempre.</p></div>
+      <div class="card canto" data-s="2"><b>I</b><h3>Independent</h3><p>Independentes: a ordem não importa.</p></div>
+      <div class="card canto" data-s="3"><b>R</b><h3>Repeatable</h3><p>Repetíveis: mesmo resultado em qualquer máquina.</p></div>
+      <div class="card canto" data-s="4"><b>S</b><h3>Self-validating</h3><p>Dizem sozinhos: passou ou falhou.</p></div>
+      <div class="card canto" data-s="5"><b>T</b><h3>Timely</h3><p>Escritos na hora certa: junto com o código.</p></div>
+    </div>
+  </section>
+
+  <!-- 14 IMPACTO -->
+  <section class="slide" id="impacto" data-nome="E as dependências?">
+    <h1 class="mega"><span class="en">E se a função</span><br><span class="en destaque" style="--d:200">depende do banco?</span></h1>
+    <p class="sub en" style="--d:500">Ou de uma API de pagamento, do relógio, de um e-mail… Teste unitário não pode depender de nada disso. 🤔</p>
+  </section>
+
+  <!-- 15 DUBLES -->
+  <section class="slide" id="dubles" data-nome="Dublês de teste">
+    <header class="cab"><span class="cod">// test doubles · Meszaros</span><h2 class="tit enx">Dublês de teste</h2></header>
+    <figure class="foto zoom" style="--d:200"><img src="img/dubles.png" alt="" class="img-fallback"><span class="tag">o dublê entra no lugar do ator</span></figure>
+    <div class="tipos">
+      <div class="tipo" data-s="1"><h3>Dummy</h3><p>Só preenche um parâmetro. Nunca é usado.</p></div>
+      <div class="tipo" data-s="2"><h3>Stub</h3><p>Devolve uma resposta pronta: “o frete é R$ 10”.</p></div>
+      <div class="tipo" data-s="3"><h3>Spy</h3><p>Stub que também anota como foi chamado.</p></div>
+      <div class="tipo" data-s="4"><h3>Mock</h3><p>Verifica se a chamada esperada aconteceu.</p></div>
+      <div class="tipo" data-s="5"><h3>Fake</h3><p>Versão simples que funciona: banco em memória.</p></div>
+    </div>
+  </section>
+
+  <!-- 16 MOCK -->
+  <section class="slide" id="mock" data-nome="Mock na prática">
+    <header class="cab"><span class="cod">// unittest.mock</span><h2 class="tit enx">Mock na prática</h2></header>
+<pre class="code en" style="--d:200"><span class="k">from</span> unittest.mock <span class="k">import</span> Mock
+
+<span class="k">def</span> <span class="f">finalizar_compra</span>(carrinho, email):
+    email.enviar(carrinho.cliente, <span class="s">"Pedido confirmado"</span>)
+    <span class="k">return</span> <span class="s">"ok"</span>
+
+<span class="k">def</span> <span class="f">test_envia_email_ao_finalizar</span>():
+    email_falso = Mock()                       <span class="c"># dublê</span>
+    carrinho = Mock(cliente=<span class="s">"ana@teste.com"</span>)
+    finalizar_compra(carrinho, email_falso)
+    email_falso.enviar.assert_called_once_with(
+        <span class="s">"ana@teste.com"</span>, <span class="s">"Pedido confirmado"</span>)</pre>
+    <div class="lado card canto enr" style="--d:400"><div class="icw" data-ic="conversa"></div><h3>Nenhum e-mail real</h3><p>O teste roda offline, em milissegundos, e ainda confere que o e-mail <b>seria</b> enviado para a pessoa certa.</p></div>
+  </section>
+
+  <!-- 17 QUIZ 2 -->
+  <section class="slide" id="quiz2" data-nome="Quiz 2">
+    <header class="cab"><span class="cod">// quiz 2</span><h2 class="tit enx">Dublê ou princípio?</h2></header>
+    <span class="badge-quiz pop">QUIZ</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"Você troca a API de frete por algo que sempre responde “R$ 10”. Isso é um…","o":["Stub","Dummy","Fake","Teste de aceitação"],"c":0,"e":"Stub devolve respostas prontas e controladas."},
+      {"p":"O teste passa sozinho, mas falha quando roda depois de outro. Qual princípio FIRST foi violado?","o":["Fast","Independent","Timely","Self-validating"],"c":1,"e":"Testes não podem depender da ordem nem do estado deixado por outros."},
+      {"p":"Para verificar que “enviar” foi chamado uma vez com o e-mail certo, uso…","o":["Um dummy","Um mock","Um print","Um teste manual"],"c":1,"e":"Mock verifica interações: quem foi chamado, quantas vezes, com quê."},
+      {"p":"Para a regra “aprovado se média ≥ 6”, o par de valores-limite mais importante é…","o":["0 e 10","5,9 e 6","3 e 7","1 e 2"],"c":1,"e":"Bem na fronteira: logo abaixo e exatamente no limite."}
+    ]'></div>
+  </section>
+
+  <!-- 18 TDD -->
+  <section class="slide" id="tdd" data-nome="TDD">
+    <header class="cab"><span class="cod">// Kent Beck</span><h2 class="tit enx">TDD: teste antes do código</h2></header>
+    <div class="ciclo">
+      <div class="fase vermelho" data-s="1"><h3>🔴 Red</h3><p>Escreva um teste pequeno que <b>falha</b> (a função nem existe ainda).</p></div>
+      <div class="fase verde" data-s="2"><h3>🟢 Green</h3><p>Escreva o <b>mínimo</b> de código para o teste passar.</p></div>
+      <div class="fase refat" data-s="3"><h3>🔧 Refactor</h3><p>Melhore o código com os testes garantindo que nada quebrou.</p></div>
+    </div>
+    <figure class="foto zoom" style="--d:200"><img src="img/tdd.png" alt="" class="img-fallback"><span class="tag">repita em ciclos curtos</span></figure>
+    <div class="fonte en" style="--d:500">Kent Beck, Test-Driven Development: By Example (2002)</div>
+  </section>
+
+  <!-- 19 COBERTURA -->
+  <section class="slide" id="cobertura" data-nome="Cobertura">
+    <header class="cab"><span class="cod">// pytest --cov</span><h2 class="tit enx">100% de cobertura = sem bugs?</h2></header>
+    <div class="medidor en" style="--d:200"><div class="valor"><span data-conta="100">0</span><small>%</small></div><div class="barra"><i id="barraCov"></i></div><p>de linhas executadas pelos testes</p></div>
+<pre class="code en" style="--d:300"><span class="k">def</span> <span class="f">dividir</span>(a, b):
+    <span class="k">return</span> a / b
+
+<span class="k">def</span> <span class="f">test_dividir</span>():
+    <span class="k">assert</span> dividir(<span class="n">10</span>, <span class="n">2</span>) == <span class="n">5</span>   <span class="c"># 100% ✅</span></pre>
+    <div class="alerta card canto" data-s="1"><h3>⚠️ E dividir(10, 0)?</h3><p>Cobertura mede o que foi <b>executado</b>, não o que foi <b>verificado</b>. Use como lanterna, não como meta.</p></div>
+  </section>
+
+  <!-- 20 JEST -->
+  <section class="slide" id="jest" data-nome="Python × JavaScript">
+    <header class="cab"><span class="cod">// mesma ideia, outra linguagem</span><h2 class="tit enx">pytest × Jest</h2></header>
+    <div class="rot a en" style="--d:150">PYTHON · PYTEST</div>
+    <div class="rot b en" style="--d:250">JAVASCRIPT · JEST</div>
+<pre class="code py enx" style="--d:200"><span class="c"># test_media.py</span>
+<span class="k">from</span> media <span class="k">import</span> situacao
+
+<span class="k">def</span> <span class="f">test_aprovado</span>():
+    <span class="k">assert</span> situacao(<span class="n">6</span>) == <span class="s">"Aprovado"</span>
+
+<span class="k">def</span> <span class="f">test_reprovado</span>():
+    <span class="k">assert</span> situacao(<span class="n">5.9</span>) == <span class="s">"Reprovado"</span></pre>
+<pre class="code js enr" style="--d:300"><span class="c">// media.test.js</span>
+<span class="k">const</span> { situacao } = <span class="f">require</span>(<span class="s">"./media"</span>);
+
+<span class="f">test</span>(<span class="s">"aprovado com 6"</span>, () =&gt; {
+  <span class="f">expect</span>(situacao(<span class="n">6</span>)).<span class="f">toBe</span>(<span class="s">"Aprovado"</span>);
+});
+<span class="f">test</span>(<span class="s">"reprovado com 5.9"</span>, () =&gt; {
+  <span class="f">expect</span>(situacao(<span class="n">5.9</span>)).<span class="f">toBe</span>(<span class="s">"Reprovado"</span>);
+});</pre>
+    <p class="rodape" data-s="1">▶ Rodar: <code>pytest</code> no Python · <code>npx jest</code> no Node. O conceito é o mesmo: entrada → saída esperada.</p>
+  </section>
+
+  <!-- 21 QUIZ FINAL -->
+  <section class="slide" id="quizfinal" data-nome="Quiz final">
+    <header class="cab"><span class="cod">// quiz final</span><h2 class="tit enx">Desafio final</h2></header>
+    <span class="badge-quiz pop">FINAL</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"Qual é a ordem do ciclo TDD?","o":["Green → Red → Refactor","Red → Green → Refactor","Refactor → Red → Green","Código → Teste → Deploy"],"c":1,"e":"Primeiro o teste que falha, depois o mínimo para passar, então melhorar."},
+      {"p":"Para testar que uma função lança ValueError no pytest, uso…","o":["assert ValueError","pytest.raises(ValueError)","print(ValueError)","try/except vazio"],"c":1,"e":"with pytest.raises(ValueError): passa só se a exceção ocorrer."},
+      {"p":"Seu projeto tem 100% de cobertura. Conclusão correta:","o":["Não existem bugs","Todas as linhas foram executadas por algum teste","Os testes verificam todos os casos","Não precisa de teste de integração"],"c":1,"e":"Cobertura mede execução, não qualidade das verificações."},
+      {"p":"No Jest, o equivalente a assert x == 5 é…","o":["expect(x).toBe(5)","assert.equal(5)","test(x, 5)","check(x).is(5)"],"c":0,"e":"expect(valor).toBe(esperado)."},
+      {"p":"Um teste unitário que acessa o banco de dados real de produção…","o":["É o ideal","Viola o isolamento: use um dublê","É um teste de aceitação","É mais rápido"],"c":1,"e":"Unitário deve ser isolado; troque a dependência por stub, mock ou fake."}
+    ]'></div>
+  </section>
+
+  <!-- 22 PRATICA -->
+  <section class="slide" id="pratica" data-nome="Mão na massa">
+    <header class="cab"><span class="cod">// prática · 90 min</span><h2 class="tit enx">Mão na massa: TDD da média</h2></header>
+<pre class="code en" style="--d:200"><span class="c"># 1. instale</span>
+pip install pytest pytest-cov
+
+<span class="c"># 2. crie test_media.py PRIMEIRO</span>
+<span class="k">def</span> <span class="f">test_media_simples</span>():
+    <span class="k">assert</span> calcular_media(<span class="n">6</span>, <span class="n">6</span>, <span class="n">6</span>) == <span class="n">6</span>
+
+<span class="c"># 3. rode e veja falhar 🔴</span>
+pytest -v
+
+<span class="c"># 4. implemente até ficar 🟢</span>
+pytest --cov=media</pre>
+    <ul class="lista">
+      <li data-s="1">Em duplas, usem <b>TDD</b>: teste primeiro, código depois</li>
+      <li data-s="2">Cubram os 3 bugs da Aula 01 com testes</li>
+      <li data-s="3">Usem <b>parametrize</b> com os valores-limite</li>
+      <li data-s="4">Nota fora de 0–10 deve lançar <b>ValueError</b></li>
+      <li data-s="5">Meta: tudo verde + print da cobertura 🏆</li>
+    </ul>
+  </section>
+
+  <!-- 23 FIM -->
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Código sem teste é</span><br><span class="en destaque" style="--d:200" data-digita="código que você torce para funcionar." data-atraso="600"></span></h1>
+    <p class="prox en" style="--d:900">Próxima aula → Testes de <b>integração, sistema e aceitação</b></p>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script>
+  function confete(n = 60) {
+    const cores = ["#D7141D", "#0A8A94", "#1a1a1a", "#C26A00"];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("i");
+      c.className = "confete";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = cores[i % cores.length];
+      c.style.animationDelay = Math.random() * .5 + "s";
+      c.style.animationDuration = 1.2 + Math.random() * 1.2 + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
+  }
+
+  /* Quiz genérico */
+  document.querySelectorAll("[data-quiz]").forEach(box => {
+    const qs = JSON.parse(box.dataset.quiz);
+    let i = 0, pts = 0;
+    function render() {
+      if (i >= qs.length) {
+        box.innerHTML = `<div class="pergunta">Placar: ${pts}/${qs.length} ${pts === qs.length ? "🏆 Perfeito!" : pts >= qs.length / 2 ? "👏 Mandou bem!" : "📚 Bora revisar!"}</div>
+          <div class="nav"><span>Fim do quiz</span><button class="on" data-reini>↺ Refazer</button></div>`;
+        box.querySelector("[data-reini]").onclick = () => { i = 0; pts = 0; render(); };
+        if (pts === qs.length) confete(90);
+        return;
+      }
+      const q = qs[i];
+      box.innerHTML = `<div class="pergunta">${q.p}</div>
+        <div class="ops">${q.o.map((o, k) => `<button data-k="${k}"><b>${"ABCD"[k]}</b>${o}</button>`).join("")}</div>
+        <div class="explica"></div>
+        <div class="nav"><span>Pergunta ${i + 1} de ${qs.length} · ${pts} ponto(s)</span><button data-prox>Próxima →</button></div>`;
+      const bts = box.querySelectorAll(".ops button");
+      bts.forEach(b => b.onclick = () => {
+        const k = +b.dataset.k;
+        bts.forEach(x => x.disabled = true);
+        bts[q.c].classList.add("certa");
+        if (k === q.c) { pts++; confete(30); } else b.classList.add("errada");
+        const ex = box.querySelector(".explica");
+        ex.innerHTML = (k === q.c ? "✅ <b>Isso!</b> " : "❌ <b>Quase.</b> ") + q.e;
+        ex.classList.add("on");
+        box.querySelector(".nav span").textContent = `Pergunta ${i + 1} de ${qs.length} · ${pts} ponto(s)`;
+        box.querySelector("[data-prox]").classList.add("on");
+      });
+      box.querySelector("[data-prox]").onclick = () => { i++; render(); };
+    }
+    render();
+  });
+
+  /* AAA: destaca o bloco do código junto com o passo */
+  addEventListener("deck:passo", e => {
+    if (e.detail.slide.id !== "aaa") return;
+    e.detail.slide.querySelectorAll(".bl").forEach(b => b.classList.toggle("luz", +b.dataset.bl === e.detail.passo && e.detail.passo > 0));
+  });
+
+  /* Terminal simulado */
+  let corrigido = false;
+  const linha = document.getElementById("linhaMedia"), term = document.getElementById("saidaTerm");
+  function setCodigo() { linha.textContent = corrigido ? "(n1 + n2 + n3) / 3" : "n1 + n2 + n3 / 3"; }
+  function escreve(linhas) {
+    term.innerHTML = ""; let k = 0;
+    clearInterval(term._t);
+    term._t = setInterval(() => { term.innerHTML += linhas[k++] + "\n"; if (k >= linhas.length) clearInterval(term._t); }, 260);
+  }
+  document.getElementById("btnRodar").onclick = e => {
+    e.stopPropagation();
+    if (corrigido) {
+      escreve(["$ pytest -v", "collected 2 items", "", "test_media.py::test_media_simples <span class='ok'>PASSED</span>", "test_media.py::test_media_diferente <span class='ok'>PASSED</span>", "", "<span class='ok'>========= 2 passed in 0.01s =========</span>"]);
+      setTimeout(() => confete(60), 1900);
+    } else {
+      escreve(["$ pytest -v", "collected 2 items", "", "test_media.py::test_media_simples <span class='x'>FAILED</span>", "test_media.py::test_media_diferente <span class='x'>FAILED</span>", "", "<span class='x'>E   assert 14.0 == 6</span>", "<span class='x'>E   assert 15.0 == 5</span>", "", "<span class='x'>========= 2 failed in 0.02s =========</span>"]);
+    }
+  };
+  const alterna = e => { e.stopPropagation(); corrigido = !corrigido; setCodigo(); document.getElementById("btnCorrigir").textContent = corrigido ? "↩ Voltar o bug" : "🔧 Corrigir bug"; term.innerHTML = "$ _"; };
+  document.getElementById("btnCorrigir").onclick = alterna;
+  linha.addEventListener("click", alterna);
+
+  /* Jogo de valores-limite */
+  const VALORES = [
+    ["-1", 1, "Logo abaixo do mínimo: deve dar erro."], ["0", 1, "O mínimo válido."], ["3", 0, "Valor comum: pouca chance de achar bug novo."],
+    ["5,9", 1, "Logo abaixo do limite de aprovação."], ["6", 1, "Exatamente no limite: pega o bug do > no lugar de ≥!"], ["7,5", 0, "Mesmo comportamento do 8: já coberto."],
+    ["8", 0, "Valor do meio da faixa: equivalente a outros aprovados."], ["10", 1, "O máximo válido."], ["10,1", 1, "Logo acima do máximo: deve dar erro."]
+  ];
+  const chips = document.getElementById("chipsBorda"); let achadosB = 0;
+  const totalB = VALORES.filter(v => v[1]).length;
+  document.getElementById("placarBorda").textContent = `0/${totalB} limites encontrados`;
+  VALORES.forEach(([v, bom, why]) => {
+    const b = document.createElement("button"); b.textContent = v;
+    b.onclick = e => {
+      e.stopPropagation();
+      if (b.classList.contains("bom") || b.classList.contains("meh")) return;
+      b.classList.add(bom ? "bom" : "meh");
+      document.getElementById("infoBorda").innerHTML = (bom ? "✅ <b>" + v + ":</b> " : "😐 <b>" + v + ":</b> ") + why;
+      if (bom) { achadosB++; confete(20); }
+      document.getElementById("placarBorda").textContent = `${achadosB}/${totalB} limites encontrados` + (achadosB === totalB ? " 🏆" : "");
+    };
+    chips.appendChild(b);
+  });
+
+  /* Cobertura */
+  Deck.on("cobertura", {
+    entra() { setTimeout(() => document.getElementById("barraCov").style.width = "100%", 300); },
+    sai() { document.getElementById("barraCov").style.width = "0"; }
+  });
+  Deck.on("fim", { entra() { setTimeout(() => confete(80), 1800); } });
+</script>
+</body>
+</html>
