@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Aula 02 — Teste de Software: teste unitário</title>
 <link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="deck/devcode.css">
 <style>
   :root { --acento:#D7141D; --acento2:#0A8A94; }
   .slide > p, .slide > h1, .slide > figure { margin:0; }
@@ -174,6 +175,44 @@
   #pratica .lista { left:860px; top:270px; width:644px; }
   #pratica .lista li { font-size:25px; padding:13px 0 13px 34px; }
 
+  /* devcode (aula 02) */
+  .dcbox { position:absolute; }
+  #aaa .dcbox { left:96px; top:255px; width:900px; height:525px; }
+  #aaa .passos { left:1030px; top:262px; width:474px; }
+  #aovivo .dcbox { left:96px; top:255px; width:1000px; height:525px; }
+  #aovivo .lado { left:1130px; top:262px; width:374px; display:flex; flex-direction:column; gap:12px; }
+  #aovivo .lado .btn2 { font:700 21px/1 var(--txt); padding:16px; border-radius:12px; border:3px solid var(--tinta); background:#fff; cursor:pointer; }
+  #aovivo .lado .btn2.at { background:var(--tinta); color:#fff; }
+  #aovivo .lado .btn2.run { background:var(--acento2); border-color:var(--acento2); color:#fff; }
+  #aovivo .lado p { margin:0; font:500 20px/1.4 var(--txt); color:var(--tinta2); min-height:150px; }
+  #verif .grade3 { left:96px; top:262px; width:1408px; gap:18px; }
+  #verif .card { padding:22px 24px; gap:8px; }
+  #verif .card h3 { font-size:30px; }
+  #verif .card .ex { font:600 18px/1.35 var(--mono); color:var(--acento2); background:#f3f3ee; padding:8px 10px; border-radius:8px; }
+  #isolar .dcbox { left:96px; top:255px; width:880px; height:450px; }
+  #isolar .lado { left:1010px; top:262px; width:426px; }
+  #isolar .rodape { left:96px; top:722px; width:880px; font:500 22px/1.35 var(--txt); }
+  #cobertura .matriz { left:96px; top:262px; width:900px; border-collapse:separate; border-spacing:0; background:#fff; box-shadow:var(--sombra); font:500 21px/1.3 var(--txt); }
+  #cobertura .matriz th, #cobertura .matriz td { padding:12px 14px; border-bottom:1px solid var(--linha); text-align:left; }
+  #cobertura .matriz th { font:400 24px/1 var(--tit); text-transform:uppercase; background:var(--tinta); color:#fff; }
+  #cobertura .matriz td.c { font-weight:800; text-align:center; width:120px; }
+  #cobertura .matriz tr.sim td.c { color:#1f9d55; } #cobertura .matriz tr.nao td.c { color:var(--acento); }
+  #cobertura .medidor2 { left:1040px; top:262px; width:396px; }
+  #cobertura .medidor2 .valor { font:400 150px/1 var(--tit); color:#1f9d55; }
+  #cobertura .medidor2 .valor small { font-size:60px; }
+  #cobertura .medidor2 .barra { height:22px; border-radius:11px; background:var(--linha); overflow:hidden; margin:14px 0 10px; }
+  #cobertura .medidor2 .barra i { display:block; height:100%; width:0; background:#1f9d55; transition:width 1.6s var(--ease); }
+  #cobertura .medidor2 p { font:500 22px/1.35 var(--txt); color:var(--tinta2); margin:0; }
+  #cobertura .alerta2 { left:1040px; top:560px; width:396px; padding:22px 26px; }
+  #locs .tabela { left:96px; top:262px; width:900px; display:flex; flex-direction:column; gap:10px; }
+  #locs .loc { display:grid; grid-template-columns:400px 1fr 110px; gap:16px; align-items:center; padding:14px 20px; border-radius:12px; background:#fff; border:2px solid var(--linha); }
+  #locs .loc code { font:700 19px/1.2 var(--mono); word-break:break-all; color:var(--acento2); background:none; }
+  #locs .loc p { margin:0; font:500 20px/1.3 var(--txt); color:var(--tinta2); }
+  #locs .loc .est { font:400 26px/1 var(--tit); text-align:right; }
+  #locs .loc .est.a { color:#1f9d55; } #locs .loc .est.m { color:#C26A00; } #locs .loc .est.b { color:var(--acento); }
+  #locs .lado { left:1040px; top:262px; width:396px; }
+  #pratica .lista { left:96px; top:265px; width:620px; }
+  #pratica .dcbox { left:760px; top:255px; width:744px; height:525px; }
   #fim h1 { left:96px; top:240px; width:1300px; font-size:130px; }
   #fim .prox { left:100px; top:730px; font:600 30px/1.3 var(--txt); color:var(--tinta2); }
 </style>
@@ -187,8 +226,8 @@
     <div class="veu"></div>
     <div class="olho en" style="--d:100">// TESTE DE SOFTWARE · AULA 02</div>
     <h1 class="mega"><span class="en" style="--d:200" data-scr>TESTE</span><span class="en destaque" style="--d:380">UNITÁRIO</span></h1>
-    <p class="sub en" style="--d:600">Níveis de teste e como testar a menor peça do sistema — com pytest e Jest.</p>
-    <div class="term en term-cursor" style="--d:800">&gt; pytest -v test_media.py</div>
+    <p class="sub en" style="--d:600">Níveis de teste e como testar a menor peça do sistema — com casos pequenos no DEV CODE.</p>
+    <div class="term en term-cursor" style="--d:800">● Executar caso · componente da média</div>
   </section>
 
   <!-- 2 REVISAO -->
@@ -260,34 +299,25 @@
 
   <!-- 8 AAA -->
   <section class="slide" id="aaa" data-nome="Padrão AAA">
-    <header class="cab"><span class="cod">// anatomia de um teste</span><h2 class="tit enx">Padrão AAA</h2></header>
-<pre class="code en" style="--d:200"><span class="bl" data-bl="0"><span class="k">def</span> <span class="f">test_media_aprova_com_seis</span>():</span><span class="bl" data-bl="1">    <span class="c"># Arrange — prepara</span>
-    notas = (<span class="n">6</span>, <span class="n">6</span>, <span class="n">6</span>)</span><span class="bl" data-bl="2">    <span class="c"># Act — executa</span>
-    resultado = situacao(calcular_media(*notas))</span><span class="bl" data-bl="3">    <span class="c"># Assert — confere</span>
-    <span class="k">assert</span> resultado == <span class="s">"Aprovado"</span></span></pre>
+    <header class="cab"><span class="cod">// anatomia de um caso de teste</span><h2 class="tit enx">Padrão AAA no DEV CODE</h2></header>
+    <div class="dcbox en" style="--d:200" id="dcAAA"></div>
     <div class="passos">
-      <div class="passo" data-s="1"><h3>Arrange</h3><p>Monte o cenário: dados de entrada, objetos.</p></div>
-      <div class="passo" data-s="2"><h3>Act</h3><p>Chame a unidade testada. <b>Uma ação só.</b></p></div>
-      <div class="passo" data-s="3"><h3>Assert</h3><p>Compare o obtido com o esperado.</p></div>
+      <div class="passo" data-s="1"><h3>Arrange</h3><p>Abrir a página e <b>digitar</b> as notas: monta o cenário.</p></div>
+      <div class="passo" data-s="2"><h3>Act</h3><p><b>Clicar</b> em Calcular. Uma ação só.</p></div>
+      <div class="passo" data-s="3"><h3>Assert</h3><p><b>Verificar texto</b>: o obtido é igual ao esperado?</p></div>
     </div>
   </section>
 
   <!-- 9 AO VIVO -->
-  <section class="slide" id="aovivo" data-nome="Rodando o teste">
-    <header class="cab"><span class="cod">// simulação</span><h2 class="tit enx">Rode o teste!</h2></header>
-<pre class="code en" style="--d:200"><span class="c"># media.py</span>
-<span class="k">def</span> <span class="f">calcular_media</span>(n1, n2, n3):
-    <span class="k">return</span> <span class="alt" id="linhaMedia" title="clique para alternar">n1 + n2 + n3 / 3</span>
-
-<span class="c"># test_media.py</span>
-<span class="k">def</span> <span class="f">test_media_simples</span>():
-    <span class="k">assert</span> calcular_media(<span class="n">6</span>, <span class="n">6</span>, <span class="n">6</span>) == <span class="n">6</span>
-
-<span class="k">def</span> <span class="f">test_media_diferente</span>():
-    <span class="k">assert</span> calcular_media(<span class="n">10</span>, <span class="n">5</span>, <span class="n">0</span>) == <span class="n">5</span></pre>
-    <div class="term en" style="--d:300" id="saidaTerm">$ _</div>
-    <div class="ctrls en" style="--d:400"><button class="run" id="btnRodar">▶ Rodar pytest</button><button id="btnCorrigir">🔧 Corrigir bug</button></div>
-    <p class="dica en" style="--d:500">Lembra do bug da Aula 01? Rode o teste, veja o vermelho, corrija e rode de novo.</p>
+  <section class="slide" id="aovivo" data-nome="Rodando o caso">
+    <header class="cab"><span class="cod">// simulação</span><h2 class="tit enx">Rode o caso!</h2></header>
+    <div class="dcbox en" style="--d:200" id="dcVivo"></div>
+    <div class="lado en" style="--d:350">
+      <button class="btn2 at" data-url="bugado">URL base: bugado</button>
+      <button class="btn2" data-url="v1">URL base: v1</button>
+      <button class="btn2 run" id="vivoRodar">▶ Executar caso</button>
+      <p id="vivoMsg">Mesmo caso de teste, versões diferentes do site. Rode na versão bugada da Aula 01 e depois na v1.</p>
+    </div>
   </section>
 
   <!-- 10 QUIZ 1 -->
@@ -302,27 +332,16 @@
     ]'></div>
   </section>
 
-  <!-- 11 RECURSOS -->
-  <section class="slide" id="recursos" data-nome="Recursos do pytest">
-    <header class="cab"><span class="cod">// caixa de ferramentas</span><h2 class="tit enx">3 truques do pytest</h2></header>
+  <!-- 11 VERIFICACOES -->
+  <section class="slide" id="verif" data-nome="Verificações do DEV CODE">
+    <header class="cab"><span class="cod">// o “assert” do DEV CODE</span><h2 class="tit enx">As verificações</h2></header>
     <div class="grade3">
-      <div class="card canto" data-s="1"><h3>assert simples</h3>
-<pre class="code"><span class="k">def</span> <span class="f">test_soma</span>():
-    <span class="k">assert</span> soma(<span class="n">2</span>, <span class="n">3</span>) == <span class="n">5</span></pre><p>Sem métodos especiais: o pytest mostra o valor obtido quando falha.</p></div>
-      <div class="card canto" data-s="2"><h3>Espera um erro</h3>
-<pre class="code"><span class="k">import</span> pytest
-
-<span class="k">def</span> <span class="f">test_nota_invalida</span>():
-    <span class="k">with</span> pytest.raises(ValueError):
-        calcular_media(<span class="n">11</span>, <span class="n">5</span>, <span class="n">5</span>)</pre><p>Passa só se a exceção acontecer.</p></div>
-      <div class="card canto" data-s="3"><h3>Vários casos</h3>
-<pre class="code">@pytest.mark.parametrize(
-  <span class="s">"media, esperado"</span>, [
-    (<span class="n">6</span>, <span class="s">"Aprovado"</span>),
-    (<span class="n">5.9</span>, <span class="s">"Reprovado"</span>),
-])
-<span class="k">def</span> <span class="f">test_sit</span>(media, esperado):
-    <span class="k">assert</span> situacao(media) == esperado</pre><p>Um teste, muitas entradas.</p></div>
+      <div class="card canto" data-s="1"><h3>Verificar texto</h3><p>Texto <b>exatamente</b> igual.</p><div class="ex">id=situacao → Aprovado</div></div>
+      <div class="card canto" data-s="2"><h3>Contém texto</h3><p>Basta conter o trecho.</p><div class="ex">id=msg → cadastrado</div></div>
+      <div class="card canto" data-s="3"><h3>Verificar valor</h3><p>O que está dentro de um campo.</p><div class="ex">id=n1 → 6</div></div>
+      <div class="card canto" data-s="4"><h3>Visível / não visível</h3><p>O elemento aparece (ou some)?</p><div class="ex">id=msg-login</div></div>
+      <div class="card canto" data-s="5"><h3>Título e URL</h3><p>Em que página eu estou?</p><div class="ex">URL contém → alunos.html</div></div>
+      <div class="card canto" data-s="6"><h3>Quantidade</h3><p>Quantos elementos existem.</p><div class="ex">css=#lista .aluno → 2</div></div>
     </div>
   </section>
 
@@ -367,22 +386,12 @@
     </div>
   </section>
 
-  <!-- 16 MOCK -->
-  <section class="slide" id="mock" data-nome="Mock na prática">
-    <header class="cab"><span class="cod">// unittest.mock</span><h2 class="tit enx">Mock na prática</h2></header>
-<pre class="code en" style="--d:200"><span class="k">from</span> unittest.mock <span class="k">import</span> Mock
-
-<span class="k">def</span> <span class="f">finalizar_compra</span>(carrinho, email):
-    email.enviar(carrinho.cliente, <span class="s">"Pedido confirmado"</span>)
-    <span class="k">return</span> <span class="s">"ok"</span>
-
-<span class="k">def</span> <span class="f">test_envia_email_ao_finalizar</span>():
-    email_falso = Mock()                       <span class="c"># dublê</span>
-    carrinho = Mock(cliente=<span class="s">"ana@teste.com"</span>)
-    finalizar_compra(carrinho, email_falso)
-    email_falso.enviar.assert_called_once_with(
-        <span class="s">"ana@teste.com"</span>, <span class="s">"Pedido confirmado"</span>)</pre>
-    <div class="lado card canto enr" style="--d:400"><div class="icw" data-ic="conversa"></div><h3>Nenhum e-mail real</h3><p>O teste roda offline, em milissegundos, e ainda confere que o e-mail <b>seria</b> enviado para a pessoa certa.</p></div>
+  <!-- 16 ISOLAR -->
+  <section class="slide" id="isolar" data-nome="Isolando no DEV CODE">
+    <header class="cab"><span class="cod">// isolamento na prática</span><h2 class="tit enx">Testando a peça sozinha</h2></header>
+    <div class="dcbox en" style="--d:200" id="dcIsolar"></div>
+    <div class="lado card canto enr" style="--d:400"><div class="icw" data-ic="alvo"></div><h3>Por que essa página?</h3><p>A <code>componente-media.html</code> tem <b>só a calculadora</b>: sem login, sem lista, sem salvar. Se o caso falhar, o defeito está na média — e em nenhum outro lugar.</p></div>
+    <p class="rodape" data-s="1">💡 Os devs fazem isso com código e dublês. No DEV CODE, a gente isola testando <b>um componente por vez</b> e <b>uma regra por caso</b>.</p>
   </section>
 
   <!-- 17 QUIZ 2 -->
@@ -411,39 +420,30 @@
 
   <!-- 19 COBERTURA -->
   <section class="slide" id="cobertura" data-nome="Cobertura">
-    <header class="cab"><span class="cod">// pytest --cov</span><h2 class="tit enx">100% de cobertura = sem bugs?</h2></header>
-    <div class="medidor en" style="--d:200"><div class="valor"><span data-conta="100">0</span><small>%</small></div><div class="barra"><i id="barraCov"></i></div><p>de linhas executadas pelos testes</p></div>
-<pre class="code en" style="--d:300"><span class="k">def</span> <span class="f">dividir</span>(a, b):
-    <span class="k">return</span> a / b
-
-<span class="k">def</span> <span class="f">test_dividir</span>():
-    <span class="k">assert</span> dividir(<span class="n">10</span>, <span class="n">2</span>) == <span class="n">5</span>   <span class="c"># 100% ✅</span></pre>
-    <div class="alerta card canto" data-s="1"><h3>⚠️ E dividir(10, 0)?</h3><p>Cobertura mede o que foi <b>executado</b>, não o que foi <b>verificado</b>. Use como lanterna, não como meta.</p></div>
+    <header class="cab"><span class="cod">// cobertura de requisitos</span><h2 class="tit enx">100% coberto = sem bugs?</h2></header>
+    <table class="matriz en" style="--d:200">
+      <thead><tr><th>Requisito</th><th>Caso no DEV CODE</th><th>Coberto</th></tr></thead>
+      <tbody>
+        <tr class="sim"><td>R1 · calcular a média das 3 notas</td><td>Média 6, 6, 6</td><td class="c">✓</td></tr>
+        <tr class="sim"><td>R2 · aprovado com média ≥ 6</td><td>Média 6, 6, 6</td><td class="c">✓</td></tr>
+        <tr class="sim"><td>R3 · notas só de 0 a 10</td><td>Nota 11 dá erro</td><td class="c">✓</td></tr>
+      </tbody>
+    </table>
+    <div class="medidor2 en" style="--d:300"><div class="valor"><span data-conta="100">0</span><small>%</small></div><div class="barra"><i id="barraCov"></i></div><p>dos requisitos têm pelo menos um caso</p></div>
+    <div class="alerta2 card canto" data-s="1"><h3>⚠️ E o 5,9?</h3><p>Só o caso 6, 6, 6 testa R2. O bug do “&gt; 6” e o da média 5,9 passam. Cobertura mostra o que <b>falta</b>, não garante qualidade.</p></div>
   </section>
 
-  <!-- 20 JEST -->
-  <section class="slide" id="jest" data-nome="Python × JavaScript">
-    <header class="cab"><span class="cod">// mesma ideia, outra linguagem</span><h2 class="tit enx">pytest × Jest</h2></header>
-    <div class="rot a en" style="--d:150">PYTHON · PYTEST</div>
-    <div class="rot b en" style="--d:250">JAVASCRIPT · JEST</div>
-<pre class="code py enx" style="--d:200"><span class="c"># test_media.py</span>
-<span class="k">from</span> media <span class="k">import</span> situacao
-
-<span class="k">def</span> <span class="f">test_aprovado</span>():
-    <span class="k">assert</span> situacao(<span class="n">6</span>) == <span class="s">"Aprovado"</span>
-
-<span class="k">def</span> <span class="f">test_reprovado</span>():
-    <span class="k">assert</span> situacao(<span class="n">5.9</span>) == <span class="s">"Reprovado"</span></pre>
-<pre class="code js enr" style="--d:300"><span class="c">// media.test.js</span>
-<span class="k">const</span> { situacao } = <span class="f">require</span>(<span class="s">"./media"</span>);
-
-<span class="f">test</span>(<span class="s">"aprovado com 6"</span>, () =&gt; {
-  <span class="f">expect</span>(situacao(<span class="n">6</span>)).<span class="f">toBe</span>(<span class="s">"Aprovado"</span>);
-});
-<span class="f">test</span>(<span class="s">"reprovado com 5.9"</span>, () =&gt; {
-  <span class="f">expect</span>(situacao(<span class="n">5.9</span>)).<span class="f">toBe</span>(<span class="s">"Reprovado"</span>);
-});</pre>
-    <p class="rodape" data-s="1">▶ Rodar: <code>pytest</code> no Python · <code>npx jest</code> no Node. O conceito é o mesmo: entrada → saída esperada.</p>
+  <!-- 20 LOCALIZADORES -->
+  <section class="slide" id="locs" data-nome="Localizadores">
+    <header class="cab"><span class="cod">// alvo / locator</span><h2 class="tit enx">Como o teste acha o elemento</h2></header>
+    <div class="tabela">
+      <div class="loc" data-s="1"><code>id=calcular</code><p>Pelo id. Único e estável.</p><span class="est a">ÓTIMO</span></div>
+      <div class="loc" data-s="2"><code>name=n1</code><p>Pelo atributo name do campo.</p><span class="est a">BOM</span></div>
+      <div class="loc" data-s="3"><code>text=Calcular</code><p>Pelo texto exato. Quebra se o texto mudar.</p><span class="est m">OK</span></div>
+      <div class="loc" data-s="4"><code>css=#lista .aluno</code><p>Seletor CSS curto. Ótimo para listas.</p><span class="est m">OK</span></div>
+      <div class="loc" data-s="5"><code>xpath=/html/body/main/div[2]/button</code><p>Caminho completo. Qualquer mudança no layout quebra.</p><span class="est b">FRÁGIL</span></div>
+    </div>
+    <div class="lado card canto enr" style="--d:300"><div class="icw" data-ic="olho"></div><h3>Na gravação</h3><p>O DEV CODE escolhe sozinho o mais estável: <b>id</b> → <b>data-testid</b> → <b>name</b> → texto do botão → CSS curto.</p></div>
   </section>
 
   <!-- 21 QUIZ FINAL -->
@@ -452,35 +452,24 @@
     <span class="badge-quiz pop">FINAL</span>
     <div class="quizbox en" style="--d:200" data-quiz='[
       {"p":"Qual é a ordem do ciclo TDD?","o":["Green → Red → Refactor","Red → Green → Refactor","Refactor → Red → Green","Código → Teste → Deploy"],"c":1,"e":"Primeiro o teste que falha, depois o mínimo para passar, então melhorar."},
-      {"p":"Para testar que uma função lança ValueError no pytest, uso…","o":["assert ValueError","pytest.raises(ValueError)","print(ValueError)","try/except vazio"],"c":1,"e":"with pytest.raises(ValueError): passa só se a exceção ocorrer."},
-      {"p":"Seu projeto tem 100% de cobertura. Conclusão correta:","o":["Não existem bugs","Todas as linhas foram executadas por algum teste","Os testes verificam todos os casos","Não precisa de teste de integração"],"c":1,"e":"Cobertura mede execução, não qualidade das verificações."},
-      {"p":"No Jest, o equivalente a assert x == 5 é…","o":["expect(x).toBe(5)","assert.equal(5)","test(x, 5)","check(x).is(5)"],"c":0,"e":"expect(valor).toBe(esperado)."},
-      {"p":"Um teste unitário que acessa o banco de dados real de produção…","o":["É o ideal","Viola o isolamento: use um dublê","É um teste de aceitação","É mais rápido"],"c":1,"e":"Unitário deve ser isolado; troque a dependência por stub, mock ou fake."}
+      {"p":"No DEV CODE, qual comando faz o papel do “Assert”?","o":["Abrir página","Digitar","Clicar","Verificar texto"],"c":3,"e":"As verificações comparam o obtido com o esperado."},
+      {"p":"Todos os requisitos têm pelo menos um caso (100% de cobertura). Conclusão correta:","o":["Não existem bugs","Nenhum requisito ficou sem teste","Todos os valores foram testados","Não precisa de teste de integração"],"c":1,"e":"Cobertura mostra o que falta testar, não garante a qualidade dos casos."},
+      {"p":"Qual localizador é o mais estável?","o":["xpath=/html/body/main/div[2]/button","id=calcular","text=Clique aqui","css=div > div > button"],"c":1,"e":"id é único e não muda quando o layout muda."},
+      {"p":"Para testar só a regra da média, sem login nem lista, no DEV CODE eu uso…","o":["A página alunos.html, depois do login","A página componente-media.html","O relatório","A suíte inteira"],"c":1,"e":"O componente isolado deixa o caso pequeno e aponta direto para o defeito."}
     ]'></div>
   </section>
 
   <!-- 22 PRATICA -->
   <section class="slide" id="pratica" data-nome="Mão na massa">
-    <header class="cab"><span class="cod">// prática · 90 min</span><h2 class="tit enx">Mão na massa: TDD da média</h2></header>
-<pre class="code en" style="--d:200"><span class="c"># 1. instale</span>
-pip install pytest pytest-cov
-
-<span class="c"># 2. crie test_media.py PRIMEIRO</span>
-<span class="k">def</span> <span class="f">test_media_simples</span>():
-    <span class="k">assert</span> calcular_media(<span class="n">6</span>, <span class="n">6</span>, <span class="n">6</span>) == <span class="n">6</span>
-
-<span class="c"># 3. rode e veja falhar 🔴</span>
-pytest -v
-
-<span class="c"># 4. implemente até ficar 🟢</span>
-pytest --cov=media</pre>
+    <header class="cab"><span class="cod">// prática · 90 min · DEV CODE</span><h2 class="tit enx">Mão na massa: suíte da média</h2></header>
     <ul class="lista">
-      <li data-s="1">Em duplas, usem <b>TDD</b>: teste primeiro, código depois</li>
-      <li data-s="2">Cubram os 3 bugs da Aula 01 com testes</li>
-      <li data-s="3">Usem <b>parametrize</b> com os valores-limite</li>
-      <li data-s="4">Nota fora de 0–10 deve lançar <b>ValueError</b></li>
-      <li data-s="5">Meta: tudo verde + print da cobertura 🏆</li>
+      <li data-s="1">Novo projeto de <b>Teste</b> · URL base <b>v1</b></li>
+      <li data-s="2">Suíte <b>Média</b>: um caso por valor-limite (−1, 0, 5,9, 6, 10, 10,1)</li>
+      <li data-s="3">Cada caso no padrão <b>AAA</b> e com <b>uma</b> verificação principal</li>
+      <li data-s="4">TDD: escreva <b>“5 · 4 · 4 = Recuperação”</b> antes da regra existir: 🔴 na v1, 🟢 na v3</li>
+      <li data-s="5">Troque a URL base para <b>bugado</b>: quantos casos pegam bugs? 🏆</li>
     </ul>
+    <div class="dcbox compacto en" style="--d:300" id="dcPratica"></div>
   </section>
 
   <!-- 23 FIM -->
@@ -491,6 +480,7 @@ pytest --cov=media</pre>
 
 </div>
 <script src="deck/deck.js?v=2"></script>
+<script src="deck/devcode.js"></script>
 <script>
   function confete(n = 60) {
     const cores = ["#D7141D", "#0A8A94", "#1a1a1a", "#C26A00"];
@@ -540,33 +530,40 @@ pytest --cov=media</pre>
     render();
   });
 
-  /* AAA: destaca o bloco do código junto com o passo */
+  /* DEV CODE */
+  const SITE = "https://lais666.github.io/tsf-site-pratica";
+  const CASO_MEDIA = [["Abrir página", "componente-media.html", ""], ["Digitar", "id=n1", "6"], ["Digitar", "id=n2", "6"], ["Digitar", "id=n3", "6"], ["Clicar", "id=calcular", ""], ["Verificar texto", "id=resultado", "Média: 6,0"], ["Verificar texto", "id=situacao", "Aprovado"]];
+  const SUITES = [{ nome: "Média", casos: ["Média 6 aprova", "Média 5,9 reprova", "Nota 11 dá erro"] }, { nome: "Login", casos: ["Login válido"] }];
+  const dcAAA = document.getElementById("dcAAA");
+  DC.montar(dcAAA, { url: SITE + "/v1/", suites: SUITES, caso: "Média 6 aprova", etapas: CASO_MEDIA.map((e, i) => [...e, i < 4 ? "ARRANGE" : i === 4 ? "ACT" : "ASSERT"]) });
   addEventListener("deck:passo", e => {
     if (e.detail.slide.id !== "aaa") return;
-    e.detail.slide.querySelectorAll(".bl").forEach(b => b.classList.toggle("luz", +b.dataset.bl === e.detail.passo && e.detail.passo > 0));
+    const p = e.detail.passo; DC.luz(dcAAA, p === 1 ? [0, 1, 2, 3] : p === 2 ? [4] : p === 3 ? [5, 6] : []);
   });
-
-  /* Terminal simulado */
-  let corrigido = false;
-  const linha = document.getElementById("linhaMedia"), term = document.getElementById("saidaTerm");
-  function setCodigo() { linha.textContent = corrigido ? "(n1 + n2 + n3) / 3" : "n1 + n2 + n3 / 3"; }
-  function escreve(linhas) {
-    term.innerHTML = ""; let k = 0;
-    clearInterval(term._t);
-    term._t = setInterval(() => { term.innerHTML += linhas[k++] + "\n"; if (k >= linhas.length) clearInterval(term._t); }, 260);
-  }
-  document.getElementById("btnRodar").onclick = e => {
+  const dcVivo = document.getElementById("dcVivo");
+  let vivoUrl = "bugado";
+  DC.montar(dcVivo, { url: SITE + "/bugado/", suites: SUITES, caso: "Média 6 aprova", etapas: CASO_MEDIA });
+  document.querySelectorAll("#aovivo [data-url]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); vivoUrl = b.dataset.url;
+    document.querySelectorAll("#aovivo [data-url]").forEach(x => x.classList.toggle("at", x === b));
+    DC.limpar(dcVivo); DC.url(dcVivo, SITE + "/" + vivoUrl + "/");
+    document.getElementById("vivoMsg").textContent = "URL base trocada. O caso é o mesmo — rode de novo.";
+  });
+  document.getElementById("vivoRodar").onclick = e => {
     e.stopPropagation();
-    if (corrigido) {
-      escreve(["$ pytest -v", "collected 2 items", "", "test_media.py::test_media_simples <span class='ok'>PASSED</span>", "test_media.py::test_media_diferente <span class='ok'>PASSED</span>", "", "<span class='ok'>========= 2 passed in 0.01s =========</span>"]);
-      setTimeout(() => confete(60), 1900);
-    } else {
-      escreve(["$ pytest -v", "collected 2 items", "", "test_media.py::test_media_simples <span class='x'>FAILED</span>", "test_media.py::test_media_diferente <span class='x'>FAILED</span>", "", "<span class='x'>E   assert 14.0 == 6</span>", "<span class='x'>E   assert 15.0 == 5</span>", "", "<span class='x'>========= 2 failed in 0.02s =========</span>"]);
-    }
+    const ok = { ok: true };
+    const res = vivoUrl === "bugado"
+      ? [ok, ok, ok, ok, ok, { ok: false, erro: 'Texto diferente. Esperado: "Média: 6,0"; encontrado: "Média: 14,0".' }, ok]
+      : CASO_MEDIA.map(() => ok);
+    DC.executar(dcVivo, res).then(f => {
+      document.getElementById("vivoMsg").innerHTML = f
+        ? "🔴 A média falhou… mas a <b>situação passou</b> (14 também é “Aprovado”). Se o caso só verificasse a situação, o bug passaria!"
+        : "🟢 Na v1 tudo passa. O caso não mudou: o que mudou foi o <b>sistema</b>.";
+      if (!f) confete(50);
+    });
   };
-  const alterna = e => { e.stopPropagation(); corrigido = !corrigido; setCodigo(); document.getElementById("btnCorrigir").textContent = corrigido ? "↩ Voltar o bug" : "🔧 Corrigir bug"; term.innerHTML = "$ _"; };
-  document.getElementById("btnCorrigir").onclick = alterna;
-  linha.addEventListener("click", alterna);
+  DC.montar(document.getElementById("dcIsolar"), { url: SITE + "/v1/", lateral: false, caso: "Média 6 aprova · componente isolado", etapas: CASO_MEDIA.slice(0, 5).concat([["Verificar texto", "id=situacao", "Aprovado"]]) });
+  DC.montar(document.getElementById("dcPratica"), { url: SITE + "/v1/", suites: [{ nome: "Média", casos: ["−1 dá erro", "0 reprova", "5,9 reprova", "6 aprova", "10 aprova", "10,1 dá erro"] }], suiteSel: 0, casoSel: 3, caso: "6 aprova", etapas: CASO_MEDIA.slice(1, 7) });
 
   /* Jogo de valores-limite */
   const VALORES = [
